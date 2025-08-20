@@ -2,86 +2,39 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>Librería</title>
-    <style>
-        body { font-family: Arial, sans-serif; margin: 20px; }
-        input, button { margin: 5px; padding: 5px; }
-        table { margin-top: 20px; border-collapse: collapse; width: 100%; }
-        th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
-    </style>
+    <title>Librería BrontË</title>
+    <link rel="stylesheet" href="styless.css"> 
 </head>
 <body>
-    <h1>Registrar libro</h1>
-    <input type="text" id="titulo" placeholder="Título">
-    <input type="text" id="autor" placeholder="Autor">
-    <input type="number" id="anio" placeholder="Año">
-    <button onclick="registrarLibro()">Registrar</button>
+    <div class="container">
+        <h1>Librería BrontË</h1>
 
-    <h2>Buscar libros</h2>
-    <input type="text" id="busqueda" placeholder="Título o autor">
-    <button onclick="mostrarLibros()">Buscar</button>
+        <div class="form-group">
+            <input type="text" id="titulo" placeholder="Título">
+            <input type="text" id="autor" placeholder="Autor">
+            <input type="number" id="anio" placeholder="Año">
+            <button onclick="registrarLibro()">Registrar</button>
+        </div>
 
-    <h2>Libros registrados</h2>
-    <table>
-        <thead>
-            <tr>
-                <th>Título</th>
-                <th>Autor</th>
-                <th>Año</th>
-            </tr>
-        </thead>
-        <tbody id="tablaLibros"></tbody>
-    </table>
+        <h2>Buscar libros</h2>
+        <div class="form-group">
+            <input type="text" id="busqueda" placeholder="Título o autor">
+            <button onclick="mostrarLibros()">Buscar</button>
+        </div>
 
-    <script>
-        const apiUrl = 'http://127.0.0.1:8000/api/books/';
+        <h2>Libros registrados</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Título</th>
+                    <th>Autor</th>
+                    <th>Año</th>
+                </tr>
+            </thead>
+            <tbody id="tablaLibros"></tbody>
+        </table>
+    </div>
 
-        async function registrarLibro() {
-            const titulo = document.getElementById('titulo').value.trim();
-            const autor = document.getElementById('autor').value.trim();
-            const anio = document.getElementById('anio').value;
-
-            if (!titulo || !autor || !anio) {
-                alert("Todos los campos son obligatorios.");
-                return;
-            }
-
-            const res = await fetch(apiUrl, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ titulo, autor, anio })
-            });
-
-            if (res.ok) {
-                document.getElementById('titulo').value = '';
-                document.getElementById('autor').value = '';
-                document.getElementById('anio').value = '';
-                mostrarLibros();
-            } else {
-                const data = await res.json();
-                alert("Error: " + JSON.stringify(data));
-            }
-        }
-
-        async function mostrarLibros() {
-            const query = document.getElementById('busqueda').value.trim();
-            let url = apiUrl;
-            if (query) url += `?q=${query}`;
-
-            const res = await fetch(url);
-            const data = await res.json();
-            const tabla = document.getElementById('tablaLibros');
-            tabla.innerHTML = '';
-            data.forEach(book => {
-                tabla.innerHTML += `<tr>
-                    <td>${book.titulo}</td>
-                    <td>${book.autor}</td>
-                    <td>${book.anio}</td>
-                </tr>`;
-            });
-        }
-
-        mostrarLibros();
-    </script>
+    <script src="app.js"></script>
 </body>
 </html>
