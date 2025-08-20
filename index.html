@@ -1,59 +1,87 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <title>Librería</title>
+    <meta charset="UTF-8">
+    <title>Librería</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        input, button { margin: 5px; padding: 5px; }
+        table { margin-top: 20px; border-collapse: collapse; width: 100%; }
+        th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+    </style>
 </head>
 <body>
-  <h1>Librería</h1>
+    <h1>Registrar libro</h1>
+    <input type="text" id="titulo" placeholder="Título">
+    <input type="text" id="autor" placeholder="Autor">
+    <input type="number" id="anio" placeholder="Año">
+    <button onclick="registrarLibro()">Registrar</button>
 
-  <form id="bookForm">
-    <input type="text" id="title" placeholder="Título" required>
-    <input type="text" id="author" placeholder="Autor" required>
-    <input type="number" id="year" placeholder="Año" required>
-    <button type="submit">Agregar libro</button>
-  </form>
+    <h2>Buscar libros</h2>
+    <input type="text" id="busqueda" placeholder="Título o autor">
+    <button onclick="mostrarLibros()">Buscar</button>
 
-  <h2>Buscar</h2>
-  <input type="text" id="search" placeholder="Buscar por título o autor">
+    <h2>Libros registrados</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Título</th>
+                <th>Autor</th>
+                <th>Año</th>
+            </tr>
+        </thead>
+        <tbody id="tablaLibros"></tbody>
+    </table>
 
-  <ul id="bookList"></ul>
+    <script>
+        const apiUrl = 'http://127.0.0.1:8000/api/books/';
 
-  <script>
-    const apiUrl = "http://127.0.0.1:8000/books/";
+        async function registrarLibro() {
+            const titulo = document.getElementById('titulo').value.trim();
+            const autor = document.getElementById('autor').value.trim();
+            const anio = document.getElementById('anio').value;
 
-    async function loadBooks(query="") {
-      const res = await fetch(apiUrl + "?search=" + query);
-      const books = await res.json();
-      const list = document.getElementById("bookList");
-      list.innerHTML = "";
-      books.forEach(b => {
-        const li = document.createElement("li");
-        li.textContent = `${b.title} - ${b.author} (${b.year})`;
-        list.appendChild(li);
-      });
-    }
+            if (!titulo || !autor || !anio) {
+                alert("Todos los campos son obligatorios.");
+                return;
+            }
 
-    document.getElementById("bookForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const book = {
-        title: document.getElementById("title").value,
-        author: document.getElementById("author").value,
-        year: document.getElementById("year").value
-      };
-      await fetch(apiUrl, {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify(book)
-      });
-      loadBooks();
-    });
+            const res = await fetch(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ titulo, autor, anio })
+            });
 
-    document.getElementById("search").addEventListener("input", (e) => {
-      loadBooks(e.target.value);
-    });
+            if (res.ok) {
+                document.getElementById('titulo').value = '';
+                document.getElementById('autor').value = '';
+                document.getElementById('anio').value = '';
+                mostrarLibros();
+            } else {
+                const data = await res.json();
+                alert("Error: " + JSON.stringify(data));
+            }
+        }
 
-    loadBooks();
-  </script>
+        async function mostrarLibros() {
+            const query = document.getElementById('busqueda').value.trim();
+            let url = apiUrl;
+            if (query) url += `?q=${query}`;
+
+            const res = await fetch(url);
+            const data = await res.json();
+            const tabla = document.getElementById('tablaLibros');
+            tabla.innerHTML = '';
+            data.forEach(book => {
+                tabla.innerHTML += `<tr>
+                    <td>${book.titulo}</td>
+                    <td>${book.autor}</td>
+                    <td>${book.anio}</td>
+                </tr>`;
+            });
+        }
+
+        mostrarLibros();
+    </script>
 </body>
 </html>
